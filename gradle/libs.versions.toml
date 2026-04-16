@@ -1,0 +1,16 @@
+[versions]
+dependency-analysis = "2.8.0"
+cyclonedx = "3.1.0"
+owasp-dependencycheck = "11.1.1"
+gson = "2.11.0"
+junit = "5.11.4"
+
+[libraries]
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+junit-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
+junit-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
+
+[plugins]
+dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version.ref = "dependency-analysis" }
+cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }
+owasp-dependencycheck = { id = "org.owasp.dependencycheck", version.ref = "owasp-dependencycheck" }

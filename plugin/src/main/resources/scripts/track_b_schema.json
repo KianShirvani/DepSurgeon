@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DepSurgeon Track B Analysis",
+  "description": "AI-generated analysis of duplicate class conflicts from Track A focused report",
+  "type": "object",
+  "required": ["schemaVersion", "projectName", "analysisDate", "conflicts", "summary"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Schema version for forward compatibility"
+    },
+    "projectName": {
+      "type": "string",
+      "description": "Project name from Track A report"
+    },
+    "analysisDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date when analysis was performed (YYYY-MM-DD)"
+    },
+    "pinnedDependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Pinned dependency patterns provided as constraints",
+      "default": []
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "Per-conflict analysis results",
+      "items": {
+        "type": "object",
+        "required": [
+          "conflictId",
+          "libraries",
+          "functionalCategory",
+          "recommendation",
+          "confidence",
+          "reasoning",
+          "riskAssessment",
+          "migrationSteps"
+        ],
+        "properties": {
+          "conflictId": {
+            "type": "integer",
+            "description": "1-based conflict index matching prompt order"
+          },
+          "libraries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "description": "GAV coordinates of conflicting libraries"
+          },
+          "functionalCategory": {
+            "type": "string",
+            "enum": [
+              "logging-facade",
+              "logging-implementation",
+              "test-framework",
+              "test-utility",
+              "json-processing",
+              "http-client",
+              "xml-processing",
+              "string-utility",
+              "compression",
+              "crypto",
+              "other"
+            ],
+            "description": "Functional classification of the conflicting libraries"
+          },
+          "recommendation": {
+            "type": "string",
+            "enum": [
+              "KEEP_ONE",
+              "KEEP_BOTH",
+              "ARCHITECTURAL_DECISION_NEEDED"
+            ],
+            "description": "Recommended resolution strategy"
+          },
+          "keepLibrary": {
+            "type": ["string", "null"],
+            "description": "GAV coordinates of library to keep (null if not KEEP_ONE)"
+          },
+          "removeLibrary": {
+            "type": ["string", "null"],
+            "description": "GAV coordinates of library to remove (null if not KEEP_ONE)"
+          },
+          "isPinnedConflict": {
+            "type": "boolean",
+            "description": "True if one or more libraries match a pinned dependency pattern"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["HIGH", "MEDIUM", "LOW"],
+            "description": "Confidence level in the recommendation"
+          },
+          "reasoning": {
+            "type": "string",
+            "description": "Detailed reasoning referencing specific evidence from Track A report"
+          },
+          "riskAssessment": {
+            "type": "object",
+            "required": ["removalRisk", "cveRisk", "scopeImpact"],
+            "properties": {
+              "removalRisk": {
+                "type": "string",
+                "enum": ["LOW", "MEDIUM", "HIGH"],
+                "description": "Risk of removing the recommended library"
+              },
+              "cveRisk": {
+                "type": "string",
+                "enum": ["NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"],
+                "description": "CVE risk if no action is taken"
+              },
+              "scopeImpact": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Build scopes affected (main, test, etc.)"
+              },
+              "affectedSourceFiles": {
+                "type": "integer",
+                "description": "Number of source files impacted by the change"
+              },
+              "riskNotes": {
+                "type": "string",
+                "description": "Additional risk considerations"
+              }
+            }
+          },
+          "migrationSteps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ordered migration steps to resolve the conflict"
+          },
+          "facadeSuggestion": {
+            "type": ["object", "null"],
+            "description": "Optional facade/utility class suggestion for Track C",
+            "properties": {
+              "facadeClassName": {
+                "type": "string",
+                "description": "Suggested facade class name (e.g., LoggingUtil)"
+              },
+              "facadePackage": {
+                "type": "string",
+                "description": "Suggested package for facade class"
+              },
+              "methodMappings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["currentLibraryClass", "currentMethod", "facadeMethod"],
+                  "properties": {
+                    "currentLibraryClass": {
+                      "type": "string",
+                      "description": "Current library class being used"
+                    },
+                    "currentMethod": {
+                      "type": "string",
+                      "description": "Current method signature"
+                    },
+                    "facadeMethod": {
+                      "type": "string",
+                      "description": "Suggested facade method signature"
+                    }
+                  }
+                },
+                "description": "Method-level mappings from current usage to facade"
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "totalConflicts",
+        "resolvedWithHighConfidence",
+        "requiresArchitecturalDecision",
+        "totalCvesAddressed"
+      ],
+      "properties": {
+        "totalConflicts": {
+          "type": "integer",
+          "description": "Total number of conflicts analyzed"
+        },
+        "resolvedWithHighConfidence": {
+          "type": "integer",
+          "description": "Conflicts with HIGH confidence recommendations"
+        },
+        "resolvedWithMediumConfidence": {
+          "type": "integer",
+          "description": "Conflicts with MEDIUM confidence recommendations",
+          "default": 0
+        },
+        "requiresArchitecturalDecision": {
+          "type": "integer",
+          "description": "Conflicts requiring architectural/team decision"
+        },
+        "totalCvesAddressed": {
+          "type": "integer",
+          "description": "Total CVEs addressed by recommendations"
+        },
+        "pinnedConflictsHandled": {
+          "type": "integer",
+          "description": "Conflicts involving pinned dependencies",
+          "default": 0
+        }
+      }
+    }
+  }
+}
